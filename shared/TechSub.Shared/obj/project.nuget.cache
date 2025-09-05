@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "FnvzWVDRRtc=",
+  "success": true,
+  "projectFilePath": "/Users/wictor-dailyuse/Documents/Pessoal/GitHub/techsub/shared/TechSub.Shared/TechSub.Shared.csproj",
+  "expectedPackageFiles": [
+    "/Users/wictor-dailyuse/.nuget/packages/fluentvalidation/11.9.0/fluentvalidation.11.9.0.nupkg.sha512",
+    "/Users/wictor-dailyuse/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/8.0.0/microsoft.extensions.dependencyinjection.abstractions.8.0.0.nupkg.sha512",
+    "/Users/wictor-dailyuse/.nuget/packages/microsoft.extensions.logging.abstractions/8.0.0/microsoft.extensions.logging.abstractions.8.0.0.nupkg.sha512",
+    "/Users/wictor-dailyuse/.nuget/packages/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

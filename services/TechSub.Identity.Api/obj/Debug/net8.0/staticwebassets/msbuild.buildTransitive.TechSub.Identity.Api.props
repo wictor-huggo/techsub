@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../buildMultiTargeting/TechSub.Identity.Api.props" />
+</Project>

@@ -1,0 +1,169 @@
+version: '3.8'
+
+services:
+  # Infrastructure Services
+  postgres:
+    image: postgres:15-alpine
+    container_name: techsub-postgres
+    environment:
+      POSTGRES_DB: techsub
+      POSTGRES_USER: techsub
+      POSTGRES_PASSWORD: techsub123
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - techsub-network
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: techsub-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: techsub
+      RABBITMQ_DEFAULT_PASS: techsub123
+      RABBITMQ_DEFAULT_VHOST: techsub
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - techsub-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  seq:
+    image: datalust/seq:latest
+    container_name: techsub-seq
+    environment:
+      ACCEPT_EULA: Y
+      SEQ_FIRSTRUN_ADMINPASSWORD: Admin@123
+    ports:
+      - "5341:5341"
+      - "8081:80"
+    volumes:
+      - seq_data:/data
+    networks:
+      - techsub-network
+    restart: unless-stopped
+
+  # Application Services
+  identity-api:
+    build:
+      context: .
+      dockerfile: services/TechSub.Identity.Api/Dockerfile
+    container_name: techsub-identity-api
+    ports:
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=techsub;Username=techsub;Password=techsub123;Include Error Detail=true
+      - DB_HOST=postgres
+      - DB_USER=techsub
+      - Jwt__Issuer=techsub
+      - Jwt__Audience=techsub-api
+      - Jwt__SigningKey=your-256-bit-secret-key-for-jwt-token-generation-replace-in-production
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Username=techsub
+      - RabbitMq__Password=techsub123
+      - RabbitMq__VirtualHost=techsub
+      - Seq__ServerUrl=http://seq:5341
+    depends_on:
+      - postgres
+      - rabbitmq
+      - seq
+    networks:
+      - techsub-network
+    restart: unless-stopped
+
+  subscriptions-api:
+    build:
+      context: .
+      dockerfile: services/TechSub.Subscriptions.Api/Dockerfile
+    container_name: techsub-subscriptions-api
+    ports:
+      - "5002:5002"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=techsub;Username=techsub;Password=techsub123
+      - Services__BillingApi=http://billing-api:5003
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Username=techsub
+      - RabbitMq__Password=techsub123
+      - RabbitMq__VirtualHost=techsub
+      - Seq__ServerUrl=http://seq:5341
+    depends_on:
+      - postgres
+      - rabbitmq
+      - seq
+    networks:
+      - techsub-network
+    restart: unless-stopped
+
+  billing-api:
+    build:
+      context: .
+      dockerfile: services/TechSub.Billing.Api/Dockerfile
+    container_name: techsub-billing-api
+    ports:
+      - "5003:5003"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=techsub;Username=techsub;Password=techsub123
+      - ChargeSuccessRate=0.9
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Username=techsub
+      - RabbitMq__Password=techsub123
+      - RabbitMq__VirtualHost=techsub
+      - Seq__ServerUrl=http://seq:5341
+    depends_on:
+      - postgres
+      - rabbitmq
+      - seq
+    networks:
+      - techsub-network
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/TechSub.Gateway/Dockerfile
+    container_name: techsub-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://0.0.0.0:8080
+      - Jwt__Issuer=techsub
+      - Jwt__Audience=techsub-api
+      - Jwt__SigningKey=your-256-bit-secret-key-for-jwt-token-generation-replace-in-production
+      - Seq__ServerUrl=http://seq:5341
+      - ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address=http://identity-api:5001
+      - ReverseProxy__Clusters__subscriptions-cluster__Destinations__destination1__Address=http://subscriptions-api:5002
+      - ReverseProxy__Clusters__billing-cluster__Destinations__destination1__Address=http://billing-api:5003
+    depends_on:
+      - identity-api
+      - subscriptions-api
+      - billing-api
+    networks:
+      - techsub-network
+    restart: unless-stopped
+
+networks:
+  techsub-network:
+    driver: bridge
+    name: techsub-network
+
+volumes:
+  postgres_data:
+    name: techsub-postgres-data
+  rabbitmq_data:
+    name: techsub-rabbitmq-data
+  seq_data:
+    name: techsub-seq-data

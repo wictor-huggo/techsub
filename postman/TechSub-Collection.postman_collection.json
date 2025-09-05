@@ -1,0 +1,500 @@
+{
+  "info": {
+    "name": "TechSub API",
+    "description": "Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1..0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Debug das variáveis antes de cada request",
+          "const token = pm.collectionVariables.get('access_token');",
+          "const planId = pm.collectionVariables.get('plan_id');",
+          "console.log('Current token:', token ? token.substring(0, 20) + '...' : 'EMPTY');",
+          "console.log('Current plan_id:', planId || 'EMPTY');"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "user_email",
+      "value": "demo@techsub.com",
+      "type": "string"
+    },
+    {
+      "key": "user_password",
+      "value": "Demo@123456",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subscription_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "string"
+    },
+    {
+      "key": "transaction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journey_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journey_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journey_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journey_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "journey_subscription_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🌐 Gateway",
+      "item": [
+        {
+          "name": "Gateway Info",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/gateway/info",
+              "host": ["{{base_url}}"],
+              "path": ["gateway", "info"]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Plans",
+      "item": [
+        {
+          "name": "Get All Plans",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    console.log('Plans response:', JSON.stringify(response, null, 2));",
+                  "    ",
+                  "    if (response.data && Array.isArray(response.data) && response.data.length > 0) {",
+                  "        pm.collectionVariables.set('plan_id', response.data[0].id);",
+                  "        console.log('✅ Found plans, using:', response.data[0].id);",
+                  "    } else if (Array.isArray(response) && response.length > 0) {",
+                  "        pm.collectionVariables.set('plan_id', response[0].id);",
+                  "        console.log('✅ Found plans, using:', response[0].id);",
+                  "    } else {",
+                  "        console.log('⚠️ No plans found, using default plan_id');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚀 Complete User Journey - ONE CLICK",
+      "item": [
+        {
+          "name": "1. Register New User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const timestamp = new Date().getTime();",
+                  "const email = `journey${timestamp}@techsub.com`;",
+                  "pm.collectionVariables.set('journey_email', email);",
+                  "pm.collectionVariables.set('journey_password', 'Journey@123456');",
+                  "console.log('🚀 Starting journey for:', email);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Registration successful', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    console.log('Register response:', JSON.stringify(response, null, 2));",
+                  "    ",
+                  "    if (response.data && response.data.userId) {",
+                  "        pm.collectionVariables.set('journey_user_id', response.data.userId);",
+                  "        console.log('✅ User registered:', response.data.userId);",
+                  "    } else if (response.userId) {",
+                  "        pm.collectionVariables.set('journey_user_id', response.userId);",
+                  "        console.log('✅ User registered:', response.userId);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{journey_email}}\",\n    \"password\": \"{{journey_password}}\",\n    \"confirmPassword\": \"{{journey_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "2. Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login successful', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    console.log('Login response structure:', JSON.stringify(response, null, 2));",
+                  "    ",
+                  "    // CORRIGIDO: token está dentro de 'data'",
+                  "    if (response.data && response.data.accessToken) {",
+                  "        pm.collectionVariables.set('journey_token', response.data.accessToken);",
+                  "        pm.collectionVariables.set('access_token', response.data.accessToken);",
+                  "        pm.collectionVariables.set('refresh_token', response.data.refreshToken || '');",
+                  "        pm.collectionVariables.set('journey_user_id', response.data.userId || '');",
+                  "        pm.collectionVariables.set('user_id', response.data.userId || '');",
+                  "        console.log('✅ Journey login successful, token saved:', response.data.accessToken.substring(0, 20) + '...');",
+                  "    } else if (response.accessToken) {",
+                  "        // Fallback para estrutura sem 'data'",
+                  "        pm.collectionVariables.set('journey_token', response.accessToken);",
+                  "        pm.collectionVariables.set('access_token', response.accessToken);",
+                  "        console.log('✅ Login successful (direct structure)');",
+                  "    } else {",
+                  "        console.log('❌ Token not found in response structure');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{journey_email}}\",\n    \"password\": \"{{journey_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "3. Load Plans and Select One",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    console.log('Plans response:', JSON.stringify(response, null, 2));",
+                  "    ",
+                  "    let plans = [];",
+                  "    if (response.data && Array.isArray(response.data)) {",
+                  "        plans = response.data;",
+                  "    } else if (Array.isArray(response)) {",
+                  "        plans = response;",
+                  "    }",
+                  "    ",
+                  "    if (plans.length > 0) {",
+                  "        pm.collectionVariables.set('plan_id', plans[0].id);",
+                  "        console.log('✅ Plan selected:', plans[0].id, '- Name:', plans[0].name);",
+                  "    } else {",
+                  "        console.log('⚠️ No plans found, keeping default plan_id');",
+                  "    }",
+                  "} else {",
+                  "    console.log('⚠️ Plans request failed, using default plan_id');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            }
+          }
+        },
+        {
+          "name": "4. Subscribe to Plan",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Debug das variáveis antes da subscription",
+                  "console.log('=== SUBSCRIPTION DEBUG ===');",
+                  "console.log('journey_token:', pm.collectionVariables.get('journey_token') ? 'SET' : 'EMPTY');",
+                  "console.log('plan_id:', pm.collectionVariables.get('plan_id'));",
+                  "console.log('========================');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "console.log('Subscription response:', JSON.stringify(response, null, 2));",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    if (response.data && response.data.id) {",
+                  "        pm.collectionVariables.set('journey_subscription_id', response.data.id);",
+                  "        pm.collectionVariables.set('subscription_id', response.data.id);",
+                  "        console.log('✅ Subscription created:', response.data.id);",
+                  "    } else if (response.id) {",
+                  "        pm.collectionVariables.set('journey_subscription_id', response.id);",
+                  "        pm.collectionVariables.set('subscription_id', response.id);",
+                  "        console.log('✅ Subscription created:', response.id);",
+                  "    }",
+                  "} else {",
+                  "    console.log('❌ Subscription failed:', response.message || 'Unknown error');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{journey_token}}"}]
+            },
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"planId\": \"{{plan_id}}\",\n    \"billingCycle\": \"Monthly\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/subscriptions",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions"]
+            }
+          }
+        },
+        {
+          "name": "5. Process Payment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "console.log('=== PAYMENT DEBUG ===');",
+                  "console.log('journey_token:', pm.collectionVariables.get('journey_token') ? 'SET' : 'EMPTY');",
+                  "console.log('journey_subscription_id:', pm.collectionVariables.get('journey_subscription_id'));",
+                  "console.log('===================');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "console.log('Payment response:', JSON.stringify(response, null, 2));",
+                  "",
+                  "if (response.success || response.data) {",
+                  "    const paymentData = response.data || response;",
+                  "    if (paymentData.transactionId) {",
+                  "        pm.collectionVariables.set('journey_transaction_id', paymentData.transactionId);",
+                  "        pm.collectionVariables.set('transaction_id', paymentData.transactionId);",
+                  "        console.log('✅ Payment processed:', paymentData.transactionId);",
+                  "    }",
+                  "} else {",
+                  "    console.log('❌ Payment failed:', response.message || 'Unknown error');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{journey_token}}"}]
+            },
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 99.99,\n    \"currency\": \"BRL\",\n    \"subscriptionId\": \"{{journey_subscription_id}}\",\n    \"paymentMethod\": \"credit_card\",\n    \"paymentDetails\": {\n        \"cardNumber\": \"4111111111111111\",\n        \"cardHolderName\": \"Journey User\",\n        \"expiryMonth\": \"12\",\n        \"expiryYear\": \"2025\",\n        \"cvv\": \"123\"\n    },\n    \"description\": \"First payment after trial\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/billing/payments/charge",
+              "host": ["{{base_url}}"],
+              "path": ["billing", "payments", "charge"]
+            }
+          }
+        },
+        {
+          "name": "6. Generate Invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "console.log('Invoice response:', JSON.stringify(response, null, 2));",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    if (response.data && response.data.id) {",
+                  "        pm.collectionVariables.set('journey_invoice_id', response.data.id);",
+                  "        pm.collectionVariables.set('invoice_id', response.data.id);",
+                  "        console.log('✅ Invoice generated:', response.data.id);",
+                  "    } else if (response.id) {",
+                  "        pm.collectionVariables.set('journey_invoice_id', response.id);",
+                  "        pm.collectionVariables.set('invoice_id', response.id);",
+                  "        console.log('✅ Invoice generated:', response.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{journey_token}}"}]
+            },
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"amount\": 99.99,\n    \"description\": \"Monthly Subscription - Journey Test\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/billing/invoices",
+              "host": ["{{base_url}}"],
+              "path": ["billing", "invoices"]
+            }
+          }
+        },
+        {
+          "name": "7. Check User Profile (Final Validation)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "{{journey_token}}"}]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

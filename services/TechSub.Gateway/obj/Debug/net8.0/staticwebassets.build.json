@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "cjbVwtx/TwuBUpqZvv9W10xRjtTqcNlrVIL98fNEgnc=",
+  "Source": "TechSub.Gateway",
+  "BasePath": "_content/TechSub.Gateway",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

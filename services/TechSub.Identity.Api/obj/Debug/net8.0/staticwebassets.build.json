@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "03KQoQ0J6xpJslAQpHYeMnmjnuGltmdKRx6YegywcBw=",
+  "Source": "TechSub.Identity.Api",
+  "BasePath": "_content/TechSub.Identity.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
